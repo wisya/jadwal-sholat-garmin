@@ -9,22 +9,9 @@ if [[ ${GARMIN_DEVICES:-all} != all ]]; then
     # Export a deliberate subset without changing the project's manifest.
     tmp=$(mktemp -d)
     trap 'rm -rf -- "$tmp"' EXIT
-    cp -R source resources monkey.jungle "$tmp/"
-    python3 - "$tmp/manifest.xml" <<'PY'
-import os, sys, xml.etree.ElementTree as ET
-ET.register_namespace("iq", "http://www.garmin.com/xml/connectiq")
-tree = ET.parse("manifest.xml")
-products = tree.find(".//{*}products")
-selected = set(os.environ["GARMIN_DEVICES"].split())
-missing = selected - {p.attrib["id"] for p in products}
-if missing or not selected:
-    sys.exit(f"Pilihan perangkat tidak valid: {missing}")
-for product in list(products):
-    if product.attrib["id"] not in selected:
-        products.remove(product)
-tree.write(sys.argv[1], encoding="utf-8", xml_declaration=True)
-PY
+    read -r -a devices <<< "$GARMIN_DEVICES"
+    python3 ../tools/select_devices.py "$tmp/project" "${devices[@]}"
     output="$PWD/bin/JadwalSholatIndonesia-subset.iq"
-    cd "$tmp"
+    cd "$tmp/project"
 fi
 monkeyc -e -r -f monkey.jungle -y "$GARMIN_KEY" -o "$output"
