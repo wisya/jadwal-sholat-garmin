@@ -1,6 +1,8 @@
 <strings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
     <string id="AppName">JadwalSholatGarmin</string>
     <string id="prompt">Tekan tombol menu</string>
+    <string id="menu_city">Pilih Kota</string>
+    <string id="menu_gps">Perbarui GPS</string>
     <string id="menu_metode">Metode Kalkulasi</string>
     <string id="menu_offset">Koreksi Waktu (+/-)</string>
     <string id="menu_info_lokasi">Info GPS &amp; Elevasi</string>

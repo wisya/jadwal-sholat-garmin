@@ -2,7 +2,7 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 import Toybox.Graphics;
-import Toybox.Position;
+
 import Toybox.Application.Storage;
 
 class JadwalSholatGarminMenuDelegate extends WatchUi.MenuInputDelegate {
@@ -12,7 +12,12 @@ class JadwalSholatGarminMenuDelegate extends WatchUi.MenuInputDelegate {
     }
 
     function onMenuItem(item as Symbol) as Void {
-        if (item == :item_metode) {
+        if (item == :item_city) {
+            CityCatalog.showProvinces();
+        } else if (item == :item_gps) {
+            Storage.setValue("refreshGps", true);
+            WatchUi.requestUpdate();
+        } else if (item == :item_metode) {
             var currentMethod = Storage.getValue("calcMethod");
             if (currentMethod == null) { currentMethod = 0; }
             var nextMethod = (currentMethod + 1) % 5;
@@ -38,14 +43,12 @@ class JadwalSholatGarminMenuDelegate extends WatchUi.MenuInputDelegate {
             var offsetText = (nextOffset >= 0 ? "+" : "") + nextOffset + " menit";
             WatchUi.pushView(new MessageDialogView("Koreksi Waktu", "Koreksi diubah ke:\n" + offsetText), new MessageDialogDelegate(), WatchUi.SLIDE_UP);
         } else if (item == :item_info) {
-            var info = Position.getInfo();
-            var locMsg = "Mencari data GPS...";
-            if (info != null && info.position != null) {
-                var coords = info.position.toDegrees();
-                var latStr = coords[0].format("%.4f");
-                var lngStr = coords[1].format("%.4f");
-                var eleStr = info.altitude != null ? info.altitude.format("%d") + " m" : "0 m";
-                locMsg = "Lat: " + latStr + "\nLng: " + lngStr + "\nElevasi: " + eleStr;
+            var place = Schedule.location();
+            var locMsg = "Pilih kota / GPS";
+            if (place != null) {
+                var name = Storage.getValue("placeName");
+                var altitude = place[2].toNumber().toString() + " m";
+                locMsg = name + "\n" + altitude + " UTC+" + (place[4] / 3600).toString();
             }
             WatchUi.pushView(new MessageDialogView("Info Lokasi", locMsg), new MessageDialogDelegate(), WatchUi.SLIDE_UP);
         } else if (item == :item_about) {
