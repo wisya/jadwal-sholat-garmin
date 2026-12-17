@@ -1,0 +1,6 @@
+<menu id="MainMenu" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <menu-item id="item_metode" label="@Strings.menu_metode" />
+    <menu-item id="item_offset" label="@Strings.menu_offset" />
+    <menu-item id="item_info" label="@Strings.menu_info_lokasi" />
+    <menu-item id="item_about" label="@Strings.menu_about" />
+</menu>

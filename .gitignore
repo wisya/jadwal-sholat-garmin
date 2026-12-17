@@ -1,0 +1,10 @@
+.DS_Store
+developer_key
+*.prg
+*.prg.debug.xml
+*.iq
+gen/
+internal-mir/
+mir/
+bin/
+JadwalSholatGarmin/bin/
