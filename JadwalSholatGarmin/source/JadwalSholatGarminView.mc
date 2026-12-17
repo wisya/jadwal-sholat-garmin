@@ -93,7 +93,9 @@ class JadwalSholatGarminView extends WatchUi.View {
         }
         checkAndVibrate(minute);
         var step = h / 8;
-        var font = dc.getFontHeight(Graphics.FONT_SMALL) > step ? small : Graphics.FONT_SMALL;
+        var compact = w <= 208;
+        var font = compact || dc.getFontHeight(Graphics.FONT_SMALL) <= step ? Graphics.FONT_SMALL : small;
+        var inset = compact ? w / 6 : w / 5;
         dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_TRANSPARENT);
         var title = locating ? "Cari GPS" : label;
         if (dc.getTextWidthInPixels(title, small) > w * 3 / 5) {
@@ -104,11 +106,12 @@ class JadwalSholatGarminView extends WatchUi.View {
         for (var i = 0; i < times.size(); i++) {
             var highlight = next && times[i] > minute;
             if (highlight) { next = false; }
-            dc.setColor(highlight ? Graphics.COLOR_ORANGE : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            var y = (i + 2) * step;
-            dc.drawText(w / 5, y, font, PrayerCalculator.nameAt(i),
+            dc.setColor(highlight ? 0xFFEB45 : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            var y = (i + 2) * step - (compact ? 5 : 0);
+            if (compact && i == times.size() - 1) { inset += 10; }
+            dc.drawText(inset, y, font, PrayerCalculator.nameAt(i),
                 Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-            dc.drawText(w * 4 / 5, y, font, PrayerCalculator.formatTime(times[i]),
+            dc.drawText(w - inset, y, font, PrayerCalculator.formatTime(times[i]),
                 Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
         }
     }
