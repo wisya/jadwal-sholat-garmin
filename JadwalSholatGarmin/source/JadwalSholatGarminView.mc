@@ -10,6 +10,8 @@ import Toybox.WatchUi;
 
 class JadwalSholatGarminView extends WatchUi.View {
     private var refresh = new Timer.Timer();
+    private var timeout = new Timer.Timer();
+    private var label = "";
     private var locating = false;
     private var place = null;
     private var day = -1;
@@ -21,10 +23,12 @@ class JadwalSholatGarminView extends WatchUi.View {
 
     function onShow() as Void {
         place = Schedule.location();
+        label = place == null ? "" : Storage.getValue("placeName");
         day = -1;
         if (place == null || Storage.getValue("refreshGps") == true) {
             Storage.deleteValue("refreshGps");
             locating = true;
+            timeout.start(method(:cancelFix), 45000, false);
             Position.enableLocationEvents(Position.LOCATION_ONE_SHOT, method(:onPosition));
         }
         refresh.start(method(:tick), 1000, false);
@@ -39,13 +43,15 @@ class JadwalSholatGarminView extends WatchUi.View {
     function onPosition(info as Position.Info) as Void {
         if (!locating) { return; }
         locating = false;
+        timeout.stop();
         if (info != null && info.position != null) {
             var coords = info.position.toDegrees();
             var elevation = info.altitude;
             if (elevation == null) { elevation = CityCatalog.nearestElevation(coords); }
             place = [coords[0], coords[1], elevation, 0, System.getClockTime().timeZoneOffset];
             Storage.setValue("place", place);
-            Storage.setValue("placeName", "GPS");
+            label = info.altitude == null ? "GPS*" : "GPS";
+            Storage.setValue("placeName", label);
             day = -1;
         }
         WatchUi.requestUpdate();
@@ -89,7 +95,11 @@ class JadwalSholatGarminView extends WatchUi.View {
         var step = h / 8;
         var font = dc.getFontHeight(Graphics.FONT_SMALL) > step ? small : Graphics.FONT_SMALL;
         dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, step, small, locating ? "Cari GPS" : "Jadwal", center);
+        var title = locating ? "Cari GPS" : label;
+        if (dc.getTextWidthInPixels(title, small) > w * 3 / 5) {
+            title = title.substring(0, 8) + "...";
+        }
+        dc.drawText(w / 2, step, small, title, center);
         var next = true;
         for (var i = 0; i < times.size(); i++) {
             var highlight = next && times[i] > minute;
@@ -105,9 +115,15 @@ class JadwalSholatGarminView extends WatchUi.View {
 
     function onHide() as Void {
         refresh.stop();
+        timeout.stop();
+        cancelFix();
+    }
+
+    function cancelFix() as Void {
         if (locating) {
             locating = false;
             Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:onPosition));
+            WatchUi.requestUpdate();
         }
     }
 }

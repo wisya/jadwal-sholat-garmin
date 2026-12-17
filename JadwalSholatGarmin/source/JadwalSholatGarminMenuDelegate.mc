@@ -1,8 +1,6 @@
 import Toybox.Lang;
-import Toybox.System;
 import Toybox.WatchUi;
 import Toybox.Graphics;
-
 import Toybox.Application.Storage;
 
 class JadwalSholatGarminMenuDelegate extends WatchUi.MenuInputDelegate {
@@ -47,8 +45,9 @@ class JadwalSholatGarminMenuDelegate extends WatchUi.MenuInputDelegate {
             var locMsg = "Pilih kota / GPS";
             if (place != null) {
                 var name = Storage.getValue("placeName");
+                if (name.length() > 14) { name = name.substring(0, 12) + "..."; }
                 var altitude = place[2].toNumber().toString() + " m";
-                locMsg = name + "\n" + altitude + " UTC+" + (place[4] / 3600).toString();
+                locMsg = name + "\n" + altitude + " UTC" + (place[4] >= 0 ? "+" : "") + (place[4] / 3600.0).format("%.1f");
             }
             WatchUi.pushView(new MessageDialogView("Info Lokasi", locMsg), new MessageDialogDelegate(), WatchUi.SLIDE_UP);
         } else if (item == :item_about) {
