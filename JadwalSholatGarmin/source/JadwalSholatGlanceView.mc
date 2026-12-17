@@ -1,3 +1,4 @@
+import Toybox.System;
 import Toybox.WatchUi;
 import Toybox.Graphics;
 import Toybox.Time;
@@ -63,7 +64,7 @@ class JadwalSholatGlanceView extends WatchUi.GlanceView {
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, middle - 1 - dc.getFontHeight(top) / 2, top, detail, align);
-        dc.setColor(0x50FFDF, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(System.getDeviceSettings().screenWidth < 200 ? Graphics.COLOR_WHITE : 0x50FFDF, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, middle + 1 + dc.getFontHeight(bottom) / 2, bottom, title, align);
     }
 }

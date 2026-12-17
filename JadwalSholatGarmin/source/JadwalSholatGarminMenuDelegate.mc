@@ -84,6 +84,11 @@ class MessageDialogView extends WatchUi.View {
         var w = dc.getWidth();
         var h = dc.getHeight();
 
+        if (w < 200) {
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(w / 2, h * 2 / 5, Graphics.FONT_XTINY, mMessage, Graphics.TEXT_JUSTIFY_CENTER);
+            return;
+        }
         dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_TRANSPARENT);
         dc.drawText(w / 2, h * 0.15, Graphics.FONT_SMALL, mTitle, Graphics.TEXT_JUSTIFY_CENTER);
 

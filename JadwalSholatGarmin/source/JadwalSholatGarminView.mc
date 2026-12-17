@@ -77,6 +77,33 @@ class JadwalSholatGarminView extends WatchUi.View {
         }
     }
 
+    // Instinct and Descent G1 have a monochrome display with a top-right inset.
+    private function drawMono(dc, title, minute) {
+        var w = dc.getWidth();
+        var step = dc.getHeight() / 8;
+        var font = Graphics.FONT_XTINY;
+        var align = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        while (title.length() > 1 && dc.getTextWidthInPixels(title, font) > w / 3) {
+            title = title.substring(0, title.length() - 1);
+        }
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.drawText(w * 2 / 5, step * 3 / 4, font, title, align);
+        var next = true;
+        for (var i = 0; i < times.size(); i++) {
+            var y = step * (i + 1) + step * 3 / 4;
+            var x = i < 2 ? w / 3 : w / 2;
+            var text = PrayerCalculator.nameAt(i) + " " + PrayerCalculator.formatTime(times[i]);
+            if (next && times[i] > minute) {
+                next = false;
+                var width = dc.getTextWidthInPixels(text, font) + 4;
+                dc.fillRectangle(x - width / 2, y - step / 2, width, step);
+                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            }
+            dc.drawText(x, y, font, text, align);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        }
+    }
+
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
@@ -84,6 +111,11 @@ class JadwalSholatGarminView extends WatchUi.View {
         var h = dc.getHeight();
         var small = Graphics.FONT_XTINY;
         var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        if (place == null && w < 200) {
+            dc.drawText(w / 2, h / 2, small, locating ? "Mencari GPS" : "Menu / Select", center);
+            dc.drawText(w / 2, h / 2 + h / 7, small, locating ? "Tunggu" : "Kota / GPS", center);
+            return;
+        }
         if (place == null) {
             dc.drawText(w / 2, h / 2 - dc.getFontHeight(small) / 2, small,
                 locating ? "Mencari GPS..." : "Tekan Menu / Select", center);
@@ -102,6 +134,10 @@ class JadwalSholatGarminView extends WatchUi.View {
             times = Schedule.times(place, day);
         }
         checkAndVibrate(minute);
+        if (w < 200) {
+            drawMono(dc, locating ? "GPS" : label, minute);
+            return;
+        }
         var step = h / 8;
         var compact = w <= 208;
         var font = compact || dc.getFontHeight(Graphics.FONT_SMALL) <= step ? Graphics.FONT_SMALL : small;

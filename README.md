@@ -1,6 +1,6 @@
 # Jadwal Sholat Garmin
 
-Widget Connect IQ untuk Forerunner 55 dan 165. Perhitungan berlangsung di jam, tanpa jaringan atau ponsel. Jadwal dihitung secara lokal dengan parameter yang mengacu pada Kemenag RI dan dapat berbeda dari jadwal resmi.
+Widget Connect IQ dengan 51 target jam keluarga API 3.4 dan 5.2. Build terverifikasi untuk Forerunner 55 dan 165. Perhitungan berlangsung di jam, tanpa jaringan atau ponsel. Jadwal dihitung secara lokal dengan parameter yang mengacu pada Kemenag RI dan dapat berbeda dari jadwal resmi.
 
 ## Lokasi dan jadwal
 
@@ -11,7 +11,7 @@ Widget Connect IQ untuk Forerunner 55 dan 165. Perhitungan berlangsung di jam, t
 - Pilih **Koreksi Waktu** untuk menggeser seluruh jadwal dari −5 sampai +5 menit. Daftar terbuka di nilai aktif. Pilih 0 menit untuk menghapus koreksi atau tekan Back untuk membatalkan.
 - Getaran hanya diperiksa saat widget utama terbuka, sekali per waktu sholat wajib. Syuruq tidak memicu getaran. Glance diperbarui oleh sistem. Tidak ada jaminan alarm latar belakang.
 
-Kemenag menggunakan algoritma bertingkat dari jadwal-sholat-api. Profil khusus hanya diterapkan saat memilih ID kota. GPS menghitung berdasarkan koordinat aktual. Kalender ini ditujukan untuk wilayah Indonesia.
+Widget menggunakan algoritma bertingkat dari jadwal-sholat-api. Profil khusus hanya diterapkan saat memilih ID kota. GPS menghitung berdasarkan koordinat aktual. Kalender ini ditujukan untuk wilayah Indonesia.
 
 ## Build dan uji
 

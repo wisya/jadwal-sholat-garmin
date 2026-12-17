@@ -1,0 +1,36 @@
+"""Check the SDK target list against the project and optionally installed profiles."""
+import argparse
+import csv
+import json
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser()
+parser.add_argument('--devices', type=Path, help='ConnectIQ/Devices directory')
+args = parser.parse_args()
+with (root / 'store/targets.tsv').open(encoding='utf-8') as f:
+    rows = list(csv.DictReader(f, delimiter='\t'))
+products = ET.parse(root / 'JadwalSholatGarmin/manifest.xml').findall('.//{*}product')
+ids = [p.attrib['id'] for p in products]
+targets = {row['id']: row['api'] for row in rows}
+if sorted(ids) != sorted(targets) or len(rows) != len(targets):
+    raise SystemExit('Duplicate or mismatched target IDs')
+if targets.get('fr55') != '3.4' or targets.get('fr165') != '5.2' or set(targets.values()) != {'3.4', '5.2'}:
+    raise SystemExit('Unexpected API family')
+print(len(ids), 'targets match manifest')
+if args.devices:
+    available = []
+    for device, version in targets.items():
+        path = args.devices / device / 'compiler.json'
+        if not path.exists():
+            continue
+        profile = json.loads(path.read_text(encoding='utf-8'))
+        versions = {'.'.join(p['connectIQVersion'].split('.')[:2]) for p in profile['partNumbers']}
+        types = {a['type'] for a in profile['appTypes']}
+        if (profile['deviceId'] != device or version not in versions or 'glance' not in types
+                or not types.intersection({'watchApp', 'widget'})):
+            raise SystemExit(f'Review profile {device} for API {version}')
+        available.append(device)
+    print('Available:', ' '.join(available))
+    print('Missing:', ' '.join(sorted(set(ids) - set(available))))
