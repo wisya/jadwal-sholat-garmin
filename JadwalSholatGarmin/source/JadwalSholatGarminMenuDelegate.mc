@@ -15,31 +15,15 @@ class JadwalSholatGarminMenuDelegate extends WatchUi.MenuInputDelegate {
         } else if (item == :item_gps) {
             Storage.setValue("refreshGps", true);
             WatchUi.requestUpdate();
-        } else if (item == :item_metode) {
-            var currentMethod = Storage.getValue("calcMethod");
-            if (currentMethod == null) { currentMethod = 0; }
-            var nextMethod = (currentMethod + 1) % 5;
-            Storage.setValue("calcMethod", nextMethod);
-
-            var methodName = PrayerCalculator.getMethodName(nextMethod);
-            WatchUi.pushView(new MessageDialogView("Metode Hitung", "Metode diubah ke:\n" + methodName), new MessageDialogDelegate(), WatchUi.SLIDE_UP);
         } else if (item == :item_offset) {
-            var currentOffset = Storage.getValue("manualOffset");
-            if (currentOffset == null) { currentOffset = 0; }
-            
-            var offsets = [0, 1, 2, 3, 5, -5, -3, -2, -1];
-            var nextIndex = 0;
-            for (var i = 0; i < offsets.size(); i++) {
-                if (offsets[i] == currentOffset) {
-                    nextIndex = (i + 1) % offsets.size();
-                    break;
-                }
+            var current = Schedule.setting("manualOffset") as Number;
+            var menu = new WatchUi.Menu2({:title => "Koreksi Waktu"});
+            for (var minutes = -5; minutes <= 5; minutes++) {
+                var label = (minutes > 0 ? "+" : "") + minutes.toString() + " menit";
+                menu.addItem(new WatchUi.MenuItem(label, null, minutes, null));
             }
-            var nextOffset = offsets[nextIndex];
-            Storage.setValue("manualOffset", nextOffset);
-
-            var offsetText = (nextOffset >= 0 ? "+" : "") + nextOffset + " menit";
-            WatchUi.pushView(new MessageDialogView("Koreksi Waktu", "Koreksi diubah ke:\n" + offsetText), new MessageDialogDelegate(), WatchUi.SLIDE_UP);
+            menu.setFocus(current + 5);
+            WatchUi.pushView(menu, new OffsetDelegate(), WatchUi.SLIDE_UP);
         } else if (item == :item_info) {
             var place = Schedule.location();
             var locMsg = "Pilih kota / GPS";
@@ -53,6 +37,17 @@ class JadwalSholatGarminMenuDelegate extends WatchUi.MenuInputDelegate {
         } else if (item == :item_about) {
             WatchUi.pushView(new MessageDialogView("Tentang App", "Jadwal Sholat Garmin\nVersi 1.2\nKalkulasi 100% Offline"), new MessageDialogDelegate(), WatchUi.SLIDE_UP);
         }
+    }
+}
+
+class OffsetDelegate extends WatchUi.Menu2InputDelegate {
+    function initialize() {
+        Menu2InputDelegate.initialize();
+    }
+
+    function onSelect(item as WatchUi.MenuItem) as Void {
+        Storage.setValue("manualOffset", item.getId() as Number);
+        WatchUi.popView(WatchUi.SLIDE_DOWN);
     }
 }
 

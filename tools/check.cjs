@@ -43,19 +43,19 @@ for (const date of ['2025-12-31', '2028-02-28', '2028-02-29']) {
     const times = schedule.times(jakarta, day);
     assert.equal(schedule.times(jakarta, day), times);
     assert.equal(schedule.next(jakarta, day, times[0])[0], 1);
-    const dawn = calc.calculate(day + 1, jakarta, 0, 0)[0];
+    const dawn = calc.calculate(day + 1, jakarta, 0)[0];
     assert.deepEqual([...schedule.next(jakarta, day, 1439)], [0, dawn, 1+dawn]);
     assert.equal(schedule.minuteAt(day*86400 + 86399), 1439);
     assert.equal(schedule.dayAt(day*86400 + 86400), day+1);
 }
-for (let method = 0; method < 5; method++) {
-    storage.set('calcMethod', method);
-    storage.set('manualOffset', 0);
-    const base = schedule.times(jakarta, 20000);
-    if (method === 3) assert.equal(base[5]-base[4], 90);
-    storage.set('manualOffset', -5);
+const base = calc.calculate(20000, jakarta, 0);
+storage.set('calcMethod', 3); // Legacy setting and cached international schedule
+storage.set('evenDay', [20000, 3, 0, ...jakarta, []]);
+assert.deepEqual(schedule.times(jakarta, 20000), base);
+for (let offset = -5; offset <= 5; offset++) {
+    storage.set('manualOffset', offset);
     const shifted = schedule.times(jakarta, 20000);
-    assert.ok(shifted.every((t,i) => t === base[i]-5));
+    assert.deepEqual(shifted, base.map(t => t + offset));
 }
 console.log('Passed: 522 city IDs, rollover, leap days, settings, offsets and cache');
 async function compare(file) {
@@ -65,7 +65,7 @@ async function compare(file) {
         if (line.startsWith('id,')) continue;
         const cols = line.split(',');
         const place = places.get(Number(cols[0]));
-        const result = calc.calculate(dayOf(cols.at(-9)), place, 0, 0);
+        const result = calc.calculate(dayOf(cols.at(-9)), place, 0);
         const indexes = [-7,-6,-4,-3,-2,-1];
         indexes.forEach((idx, i) => {
             const t = cols.at(idx);

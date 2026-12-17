@@ -1,16 +1,17 @@
 # Jadwal Sholat Garmin
 
-Widget Connect IQ untuk Forerunner 55 dan 165. Perhitungan berlangsung di jam, tanpa jaringan atau ponsel. Menu mendukung Kemenag RI (bawaan), MWL, ISNA, Umm Al-Qura dan Egyptian, serta koreksi menit manual untuk semua waktu.
+Widget Connect IQ untuk Forerunner 55 dan 165. Perhitungan berlangsung di jam, tanpa jaringan atau ponsel. Jadwal selalu menggunakan perhitungan Kemenag RI.
 
 ## Lokasi dan jadwal
 
 - Buka widget untuk memperoleh lokasi pertama. Pengambilan GPS satu kali dibatasi 45 detik. Bila gagal, pilih kota atau ulangi di luar ruangan.
 - Tekan Menu atau Select. Pilih **Pilih Kota**, lalu provinsi dan kabupaten/kota. Zona waktu, koordinat dan elevasi mengikuti data kota. **Perbarui GPS** meminta posisi baru saat kembali ke widget. Posisi lama tetap digunakan sampai posisi baru tersedia.
 - GPS menggunakan zona waktu jam. Perbarui GPS setelah bepergian. Label GPS* berarti ketinggian sensor tidak tersedia. Aplikasi memperkirakannya dari titik kota terdekat hingga sekitar 300 km, atau menggunakan 0 m bila tidak ada titik dalam jangkauan.
-- Widget dan Glance menggunakan lokasi tersimpan. Setelah Isya, Glance memakai Subuh tanggal berikutnya. Jadwal dihitung ulang ketika tanggal, zona, lokasi, metode atau koreksi berubah.
+- Widget dan Glance menggunakan lokasi tersimpan. Setelah Isya, Glance memakai Subuh tanggal berikutnya. Jadwal dihitung ulang ketika tanggal, zona, lokasi atau koreksi berubah.
+- Pilih **Koreksi Waktu** untuk menggeser seluruh jadwal dari −5 sampai +5 menit. Daftar terbuka di nilai aktif. Pilih 0 menit untuk menghapus koreksi atau tekan Back untuk membatalkan.
 - Getaran hanya diperiksa saat widget utama terbuka, sekali per waktu sholat wajib. Syuruq tidak memicu getaran. Glance diperbarui oleh sistem. Tidak ada jaminan alarm latar belakang.
 
-Kemenag menggunakan algoritma bertingkat dari jadwal-sholat-api. Profil khusus hanya diterapkan saat memilih ID kota. GPS menghitung berdasarkan koordinat aktual. Empat metode internasional mempertahankan parameter sudut dan koreksi manual, dengan posisi matahari dihitung lagi pada perkiraan waktu setiap peristiwa. Kalender ini ditujukan untuk wilayah Indonesia.
+Kemenag menggunakan algoritma bertingkat dari jadwal-sholat-api. Profil khusus hanya diterapkan saat memilih ID kota. GPS menghitung berdasarkan koordinat aktual. Kalender ini ditujukan untuk wilayah Indonesia.
 
 ## Build dan uji
 

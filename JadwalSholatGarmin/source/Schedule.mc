@@ -28,17 +28,17 @@ class Schedule {
     }
 
     static function times(place, day) {
-        var methodIdx = setting("calcMethod");
+        // Preserve the old cache layout. Only slot 1 = 0 holds Kemenag times.
         var offset = setting("manualOffset");
         var key = day % 2 == 0 ? "evenDay" : "oddDay";
         var cache = Storage.getValue(key) as Toybox.Lang.Array?;
-        if (cache != null && cache[0] == day && cache[1] == methodIdx && cache[2] == offset &&
+        if (cache != null && cache[0] == day && cache[1] == 0 && cache[2] == offset &&
             cache[3] == place[0] && cache[4] == place[1] && cache[5] == place[2] &&
             cache[6] == place[3] && cache[7] == place[4]) {
             return cache[8];
         }
-        var result = PrayerCalculator.calculate(day, place, methodIdx, offset);
-        Storage.setValue(key, [day, methodIdx, offset, place[0], place[1], place[2],
+        var result = PrayerCalculator.calculate(day, place, offset);
+        Storage.setValue(key, [day, 0, offset, place[0], place[1], place[2],
             place[3], place[4], result]);
         return result;
     }
