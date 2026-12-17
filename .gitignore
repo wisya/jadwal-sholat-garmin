@@ -8,3 +8,7 @@ internal-mir/
 mir/
 bin/
 JadwalSholatGarmin/bin/
+
+*.der
+*.pem
+*.key

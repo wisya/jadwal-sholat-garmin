@@ -1,12 +1,12 @@
 # Jadwal Sholat Garmin
 
-Widget Connect IQ untuk Forerunner 55 dan 165. Perhitungan berlangsung di jam, tanpa jaringan atau ponsel. Jadwal selalu menggunakan perhitungan Kemenag RI.
+Widget Connect IQ untuk Forerunner 55 dan 165. Perhitungan berlangsung di jam, tanpa jaringan atau ponsel. Jadwal dihitung secara lokal dengan parameter yang mengacu pada Kemenag RI dan dapat berbeda dari jadwal resmi.
 
 ## Lokasi dan jadwal
 
-- Buka widget untuk memperoleh lokasi pertama. Pengambilan GPS satu kali dibatasi 45 detik. Bila gagal, pilih kota atau ulangi di luar ruangan.
-- Tekan Menu atau Select. Pilih **Pilih Kota**, lalu provinsi dan kabupaten/kota. Zona waktu, koordinat dan elevasi mengikuti data kota. **Perbarui GPS** meminta posisi baru saat kembali ke widget. Posisi lama tetap digunakan sampai posisi baru tersedia.
-- GPS menggunakan zona waktu jam. Perbarui GPS setelah bepergian. Label GPS* berarti ketinggian sensor tidak tersedia. Aplikasi memperkirakannya dari titik kota terdekat hingga sekitar 300 km, atau menggunakan 0 m bila tidak ada titik dalam jangkauan.
+- Buka widget, tekan Menu atau Select, lalu pilih kota atau Gunakan GPS. GPS hanya diminta setelah dipilih. Pengambilan GPS satu kali dibatasi 45 detik. Bila gagal, pilih kota atau ulangi di luar ruangan.
+- Tekan Menu atau Select. Pilih **Pilih Kota**, lalu provinsi dan kabupaten/kota. Zona waktu, koordinat dan elevasi mengikuti data kota. **Gunakan GPS** meminta posisi baru saat kembali ke widget. Posisi lama tetap digunakan sampai posisi baru tersedia.
+- GPS menggunakan zona waktu jam. Gunakan GPS setelah bepergian. Label GPS* berarti ketinggian sensor tidak tersedia. Aplikasi memperkirakannya dari titik kota terdekat hingga sekitar 300 km, atau menggunakan 0 m bila tidak ada titik dalam jangkauan.
 - Widget dan Glance menggunakan lokasi tersimpan. Setelah Isya, Glance memakai Subuh tanggal berikutnya. Jadwal dihitung ulang ketika tanggal, zona, lokasi atau koreksi berubah.
 - Pilih **Koreksi Waktu** untuk menggeser seluruh jadwal dari −5 sampai +5 menit. Daftar terbuka di nilai aktif. Pilih 0 menit untuk menghapus koreksi atau tekan Back untuk membatalkan.
 - Getaran hanya diperiksa saat widget utama terbuka, sekali per waktu sholat wajib. Syuruq tidak memicu getaran. Glance diperbarui oleh sistem. Tidak ada jaminan alarm latar belakang.
@@ -38,3 +38,7 @@ node tools/check.cjs ../lintas-tahun/jadwal.csv
 Simulasi menerjemahkan bagian aritmetika Monkey C ke JavaScript dan menggunakan angka presisi ganda. Tes ini tidak menguji tipe data runtime Garmin, akses sensor, memori atau tampilan. Data kota berasal dari SIHAT Kemenag melalui jadwal-sholat-api, kode wilayah dari cahyadsn/wilayah (LICENSE-wilayah.txt) dan elevasi dari Copernicus DEM GLO-30.
 
 > Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+## Distribusi
+
+Ikuti [panduan rilis](store/Persiapan.md) untuk menyiapkan kunci lokal dan mengekspor satu paket Connect IQ.

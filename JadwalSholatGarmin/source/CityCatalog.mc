@@ -74,6 +74,8 @@ class CityDelegate extends WatchUi.Menu2InputDelegate {
             WatchUi.switchToView(menu, new CityDelegate(records), WatchUi.SLIDE_LEFT);
             return;
         }
+        Storage.deleteValue("evenDay");
+        Storage.deleteValue("oddDay");
         Storage.setValue("place", [CityCatalog.latitude(data, index), CityCatalog.longitude(data, index),
             CityCatalog.field(data, index + 23, 6) / 100.0d, CityCatalog.field(data, index, 4),
             CityCatalog.field(data, index + 29, 1) * 3600]);

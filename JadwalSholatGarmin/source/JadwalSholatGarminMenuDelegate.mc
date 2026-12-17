@@ -35,7 +35,7 @@ class JadwalSholatGarminMenuDelegate extends WatchUi.MenuInputDelegate {
             }
             WatchUi.pushView(new MessageDialogView("Info Lokasi", locMsg), new MessageDialogDelegate(), WatchUi.SLIDE_UP);
         } else if (item == :item_about) {
-            WatchUi.pushView(new MessageDialogView("Tentang App", "Jadwal Sholat Garmin\nVersi 1.2\nKalkulasi 100% Offline"), new MessageDialogDelegate(), WatchUi.SLIDE_UP);
+            WatchUi.pushView(new MessageDialogView("Tentang App", "Jadwal Sholat\nIndonesia 1.2\niOnline Studio"), new MessageDialogDelegate(), WatchUi.SLIDE_UP);
         }
     }
 }

@@ -25,11 +25,16 @@ class JadwalSholatGarminView extends WatchUi.View {
         place = Schedule.location();
         label = place == null ? "" : Storage.getValue("placeName");
         day = -1;
-        if (place == null || Storage.getValue("refreshGps") == true) {
+        if (Storage.getValue("refreshGps") == true) {
             Storage.deleteValue("refreshGps");
             locating = true;
             timeout.start(method(:cancelFix), 45000, false);
-            Position.enableLocationEvents(Position.LOCATION_ONE_SHOT, method(:onPosition));
+            try {
+                Position.enableLocationEvents(Position.LOCATION_ONE_SHOT, method(:onPosition));
+            } catch (error) {
+                timeout.stop();
+                locating = false;
+            }
         }
         refresh.start(method(:tick), 1000, false);
     }
@@ -49,6 +54,8 @@ class JadwalSholatGarminView extends WatchUi.View {
             var elevation = info.altitude;
             if (elevation == null) { elevation = CityCatalog.nearestElevation(coords); }
             place = [coords[0], coords[1], elevation, 0, System.getClockTime().timeZoneOffset];
+            Storage.deleteValue("evenDay");
+            Storage.deleteValue("oddDay");
             Storage.setValue("place", place);
             label = info.altitude == null ? "GPS*" : "GPS";
             Storage.setValue("placeName", label);
@@ -78,7 +85,10 @@ class JadwalSholatGarminView extends WatchUi.View {
         var small = Graphics.FONT_XTINY;
         var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
         if (place == null) {
-            dc.drawText(w / 2, h / 2, small, locating ? "Mencari GPS..." : "Menu: Kota / GPS", center);
+            dc.drawText(w / 2, h / 2 - dc.getFontHeight(small) / 2, small,
+                locating ? "Mencari GPS..." : "Tekan Menu / Select", center);
+            dc.drawText(w / 2, h / 2 + dc.getFontHeight(small) / 2, small,
+                locating ? "Tunggu di luar" : "Pilih kota atau GPS", center);
             return;
         }
         if (place[3] == 0 && place[4] != System.getClockTime().timeZoneOffset) {
