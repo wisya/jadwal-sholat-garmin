@@ -1,178 +1,105 @@
-import Toybox.System;
-import Toybox.Math;
-import Toybox.Time;
-import Toybox.Position;
 import Toybox.Lang;
-import Toybox.Application.Storage;
+import Toybox.Math;
 
-// Konstanta Matematika Global
-(:glance) const PI = 3.14159265359;
-(:glance) const DEG_TO_RAD = PI / 180.0;
-(:glance) const RAD_TO_DEG = 180.0 / PI;
-
+// Keep fractional days in Double precision and round only the final local minutes.
 (:glance)
 class PrayerCalculator {
-
-    // Menghitung Jadwal Sholat (Offline) dengan membaca preferensi dari Storage
-    public static function calculate(lat, lng, elevation, timeZone) {
-        var methodIdx = Storage.getValue("calcMethod");
-        if (methodIdx == null) { methodIdx = 0; }
-        var manualOffset = Storage.getValue("manualOffset");
-        if (manualOffset == null) { manualOffset = 0; }
-        return calculateWithSettings(lat, lng, elevation, timeZone, methodIdx, manualOffset);
+    static function rad(deg) {
+        return deg * 0.017453292519943295d;
     }
 
-    public static function calculateWithSettings(lat, lng, elevation, timeZone, methodIdx, manualOffset) {
-        var now = Time.now();
-        var info = Time.Gregorian.info(now, Time.FORMAT_SHORT);
-        
-        // 1. Hitung Julian Date (JD)
-        var jd = calculateJulianDate(info.year, info.month, info.day);
-        
-        // 2. Koreksi Ketinggian (Elevasi) dari Sensor Barometer Garmin
-        var dipAngle = 0.0;
-        if (elevation != null && elevation > 0) {
-            dipAngle = 0.0347 * Math.sqrt(elevation);
-        }
-
-        // 3. Deklinasi Matahari & Equation of Time
-        var d = jd - 2451545.0; // Hari sejak J2000
-        var g = fixAngle(357.529 + 0.98560028 * d);
-        var q = fixAngle(280.459 + 0.98564736 * d);
-        var L = fixAngle(q + 1.915 * Math.sin(g * DEG_TO_RAD) + 0.020 * Math.sin(2 * g * DEG_TO_RAD));
-        
-        var e = 23.439 - 0.00000036 * d;
-        var RA = Math.atan2(Math.cos(e * DEG_TO_RAD) * Math.sin(L * DEG_TO_RAD), Math.cos(L * DEG_TO_RAD)) * RAD_TO_DEG;
-        RA = fixAngle(RA);
-        
-        var eqTimeDeg = fixAngle(q - RA);
-        if (eqTimeDeg > 180.0) {
-            eqTimeDeg -= 360.0;
-        }
-        var eqTime = eqTimeDeg / 15.0;
-        
-        // 4. Waktu Transit (Dzuhur)
-        var dhuhr = 12 + timeZone - (lng / 15.0) - eqTime;
-        
-        // 5. Sudut Waktu (Hour Angle) berdasarkan Metode Kalkulasi
-        // 0: Kemenag RI (20°, 18°)
-        // 1: MWL (18°, 17°)
-        // 2: ISNA (15°, 15°)
-        // 3: Umm Al-Qura (18.5°, +90 min setelah Maghrib)
-        // 4: Egyptian (19.5°, 17.5°)
-        var fajrAngle = 20.0;
-        var ishaAngle = 18.0;
-        var ishaFixed = false;
-
-        if (methodIdx == 1) {
-            fajrAngle = 18.0;
-            ishaAngle = 17.0;
-        } else if (methodIdx == 2) {
-            fajrAngle = 15.0;
-            ishaAngle = 15.0;
-        } else if (methodIdx == 3) {
-            fajrAngle = 18.5;
-            ishaFixed = true;
-        } else if (methodIdx == 4) {
-            fajrAngle = 19.5;
-            ishaAngle = 17.5;
-        }
-
-        var fajrHA = calculateHourAngle(fajrAngle, lat, L, e);
-        var maghribHA = calculateHourAngle(0.833 + dipAngle, lat, L, e);
-        var ishaHA = ishaFixed ? 0.0 : calculateHourAngle(ishaAngle, lat, L, e);
-
-        // Ashar (Metode Syafi'i = Panjang bayangan 1x tinggi benda + bayangan saat Dzuhur)
-        var dec = Math.asin(Math.sin(e * DEG_TO_RAD) * Math.sin(L * DEG_TO_RAD));
-        var latDiff = lat * DEG_TO_RAD - dec;
-        var absLatDiff = latDiff < 0 ? -latDiff : latDiff;
-        var asrAltRad = Math.atan(1.0 / (1.0 + Math.tan(absLatDiff)));
-        var asrAngle = asrAltRad * RAD_TO_DEG;
-        var asrHA = calculateHourAngle(-asrAngle, lat, L, e);
-
-        // 6. Penyesuaian Ikhtiyati (Kehati-hatian +2 menit) & Manual Offset
-        var ikhtiyati = 2.0 / 60.0;
-        var offsetHours = (manualOffset != null ? manualOffset : 0) / 60.0;
-
-        var maghribTime = dhuhr + maghribHA + ikhtiyati;
-        var ishaTime = ishaFixed ? (maghribTime + 1.5) : (dhuhr + ishaHA + ikhtiyati);
-
-        return {
-            "Fajr" => fixHour(dhuhr - fajrHA + ikhtiyati + offsetHours),
-            "Sunrise" => fixHour(dhuhr - maghribHA + offsetHours),
-            "Dhuhr" => fixHour(dhuhr + ikhtiyati + offsetHours),
-            "Asr" => fixHour(dhuhr + asrHA + ikhtiyati + offsetHours),
-            "Maghrib" => fixHour(maghribTime + offsetHours),
-            "Isha" => fixHour(ishaTime + offsetHours)
-        };
+    static function wrap(deg) {
+        return deg - 360 * Math.floor(deg / 360.0d);
     }
 
-    public static function getMethodName(methodIdx) as Lang.String {
-        var names = ["Kemenag RI", "MWL", "ISNA", "Umm Al-Qura", "Egyptian"];
-        if (methodIdx != null && methodIdx >= 0 && methodIdx < names.size()) {
-            return names[methodIdx];
-        }
-        return names[0];
+    // [declination in radians, local transit in hours]
+    static function sun(days, meridian) {
+        var g = rad(wrap(357.529d + 0.98560028d * days));
+        var q = wrap(280.459d + 0.98564736d * days);
+        var lon = rad(q + 1.915d * Math.sin(g) + 0.020d * Math.sin(2 * g));
+        var tilt = rad(23.439d - 0.00000036d * days);
+        var ra = Math.atan2(Math.cos(tilt) * Math.sin(lon), Math.cos(lon)) / rad(15);
+        var eq = q / 15.0d - ra;
+        eq -= 24 * Math.floor(eq / 24.0d + 0.5d);
+        return [Math.asin(Math.sin(tilt) * Math.sin(lon)), meridian - eq];
     }
 
-    // Helper: Format desimal jam (misal 4.5 -> "04:30")
-    public static function formatTime(decimalTime) as Lang.String {
-        var time = fixHour(decimalTime);
-        var hour = Math.floor(time).toNumber();
-        var min = Math.floor((time - hour) * 60.0).toNumber();
-        if (min >= 60) {
-            hour = (hour + 1) % 24;
-            min = 0;
-        }
-        return hour.format("%02d") + ":" + min.format("%02d");
+    static function angle(lat, dec, altitude) {
+        var ratio = (Math.sin(altitude) - Math.sin(lat) * Math.sin(dec)) /
+                    (Math.cos(lat) * Math.cos(dec));
+        if (ratio > 1) { ratio = 1; }
+        if (ratio < -1) { ratio = -1; }
+        return Math.acos(ratio) / rad(15);
     }
 
-    // Helper: Mengembalikan list sholat standar (termasuk Syuruq)
-    public static function getPrayerList(jadwal as Lang.Dictionary) as Lang.Array<Lang.Dictionary> {
+    static function crossing(days, meridian, zone, lat, start, altitude, sign) {
+        var estimate = start[1] + sign * angle(lat, start[0], altitude);
+        var eventSun = sun(days + (estimate - zone) / 24.0d, meridian);
+        return eventSun[1] + sign * angle(lat, eventSun[0], altitude);
+    }
+
+    static function adjusted(hour, offset, local) {
+        var minute = local ? Math.ceil(hour * 60) : Math.floor(hour * 60);
+        return (minute.toNumber() + offset + 1440) % 1440;
+    }
+
+    // day is the local calendar day counted from 1970-01-01.
+    // place = [latitude, longitude, elevation, city ID (0 for GPS), zone seconds].
+    static function calculate(day, place, methodIdx, offset) {
+        var days = day - 10957.5d;
+        var lat = rad(place[0]);
+        var zone = place[4] / 3600.0d;
+        var meridian = 12 + zone - place[1] / 15.0d;
+        var start = sun(days, meridian);
+        var elevation = place[2];
+        var id = place[3];
+        var local = methodIdx == 0;
+        var horizon = elevation >= 500 ? -2 : -1;
+        if (id == 1203 || id == 1307 || id == 1376) { horizon = -1; }
+        if (id == 3271 || id == 5313) { horizon = -2; }
+        var dawn = elevation >= 1750 ? -21 : -20;
+        var night = elevation >= 1750 ? -19 : -18;
+        if (!local) {
+            horizon = -0.833d;
+            if (elevation > 0) { horizon -= 0.0347d * Math.sqrt(elevation); }
+            if (methodIdx == 1) { dawn = -18; night = -17; }
+            if (methodIdx == 2) { dawn = -15; night = -15; }
+            if (methodIdx == 3) { dawn = -18.5d; }
+            if (methodIdx == 4) { dawn = -19.5d; night = -17.5d; }
+        }
+        var diff = lat - start[0];
+        var shadow = 1 + Math.tan(diff < 0 ? -diff : diff);
+        var asrAlt = Math.atan(1.0d / shadow);
+        var noon = sun(days + (start[1] - zone) / 24.0d, meridian)[1];
+        var fajr = crossing(days, meridian, zone, lat, start, rad(dawn), -1);
+        var sunrise = crossing(days, meridian, zone, lat, start, rad(horizon), -1);
+        var asr = crossing(days, meridian, zone, lat, start, asrAlt, 1);
+        var sunset = crossing(days, meridian, zone, lat, start, rad(horizon), 1);
+        var isha = methodIdx == 3 ? sunset + 1.5d :
+            crossing(days, meridian, zone, lat, start, rad(night), 1);
         return [
-            {"name" => "Subuh",   "val" => jadwal["Fajr"]},
-            {"name" => "Syuruq",  "val" => jadwal["Sunrise"]},
-            {"name" => "Dzuhur",  "val" => jadwal["Dhuhr"]},
-            {"name" => "Ashar",   "val" => jadwal["Asr"]},
-            {"name" => "Maghrib", "val" => jadwal["Maghrib"]},
-            {"name" => "Isya",    "val" => jadwal["Isha"]}
-        ] as Lang.Array<Lang.Dictionary>;
+            adjusted(fajr, offset + 2, local),
+            adjusted(sunrise, offset - (local ? 2 : 0), false),
+            adjusted(noon, offset + (local ? 3 : 2), local),
+            adjusted(asr, offset + 2, local),
+            adjusted(sunset, offset + 2, local),
+            adjusted(isha, offset + 2, local)
+        ];
     }
 
-    private static function calculateJulianDate(year, month, day) {
-        if (month <= 2) {
-            year -= 1;
-            month += 12;
-        }
-        var a = Math.floor(year / 100.0);
-        var b = 2 - a + Math.floor(a / 4.0);
-        return Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + b - 1524.5;
+    static function getMethodName(idx) {
+        var names = ["Kemenag RI", "MWL", "ISNA", "Umm Al-Qura", "Egyptian"];
+        return names[idx];
     }
 
-    private static function fixAngle(a) {
-        var aNorm = a - 360.0 * Math.floor(a / 360.0);
-        return aNorm < 0 ? aNorm + 360.0 : aNorm;
+    static function nameAt(idx) {
+        var names = ["Subuh", "Syuruq", "Dzuhur", "Ashar", "Maghrib", "Isya"];
+        return names[idx];
     }
 
-    private static function fixHour(h) {
-        var a = h - 24.0 * Math.floor(h / 24.0);
-        return a < 0 ? a + 24.0 : a;
-    }
-
-    private static function calculateHourAngle(angle, lat, L, e) {
-        var dec = Math.asin(Math.sin(e * DEG_TO_RAD) * Math.sin(L * DEG_TO_RAD));
-        var num = -Math.sin(angle * DEG_TO_RAD) - Math.sin(lat * DEG_TO_RAD) * Math.sin(dec);
-        var denom = Math.cos(lat * DEG_TO_RAD) * Math.cos(dec);
-        
-        var acosVal = num / denom;
-        
-        // Cegah error jika nilai di luar batas fungsi acos (-1 hingga 1)
-        if (acosVal < -1.0) {
-            acosVal = -1.0;
-        } else if (acosVal > 1.0) {
-            acosVal = 1.0;
-        }
-        
-        return Math.acos(acosVal) * RAD_TO_DEG / 15.0;
+    static function formatTime(minutes) {
+        var hours = minutes / 60;
+        var remainder = minutes % 60;
+        return hours.format("%02d") + ":" + remainder.format("%02d");
     }
 }
