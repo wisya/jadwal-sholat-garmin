@@ -1,133 +1,113 @@
+import Toybox.Application.Storage;
+import Toybox.Attention;
 import Toybox.Graphics;
-import Toybox.WatchUi;
+import Toybox.Lang;
 import Toybox.Position;
 import Toybox.System;
-import Toybox.Math;
-import Toybox.Attention;
-import Toybox.Lang;
+import Toybox.Time;
+import Toybox.Timer;
+import Toybox.WatchUi;
 
 class JadwalSholatGarminView extends WatchUi.View {
+    private var refresh = new Timer.Timer();
+    private var locating = false;
+    private var place = null;
+    private var day = -1;
+    private var times = null;
 
     function initialize() {
         View.initialize();
     }
 
-    function onLayout(dc as Dc) as Void {
-        // Kita tidak akan menggunakan layout bawaan (Rez.Layouts), kita gambar manual!
-    }
-
     function onShow() as Void {
-        // Menggunakan CONTINUOUS agar langsung bereaksi saat Anda memasukkan koordinat di Simulator
-        Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPosition));
+        place = Schedule.location();
+        day = -1;
+        if (place == null || Storage.getValue("refreshGps") == true) {
+            Storage.deleteValue("refreshGps");
+            locating = true;
+            Position.enableLocationEvents(Position.LOCATION_ONE_SHOT, method(:onPosition));
+        }
+        refresh.start(method(:tick), 1000, false);
     }
 
-    var mLat = null;
-    var mLng = null;
-    var mElevation = 0.0;
-    private var mLastVibratedPrayer as Lang.String = "";
+    function tick() as Void {
+        WatchUi.requestUpdate();
+        var seconds = Time.now().value();
+        refresh.start(method(:tick), (60 - seconds % 60) * 1000, false);
+    }
 
     function onPosition(info as Position.Info) as Void {
-        // Saat GPS didapatkan, simpan datanya dan paksa layar untuk refresh
+        if (!locating) { return; }
+        locating = false;
         if (info != null && info.position != null) {
             var coords = info.position.toDegrees();
-            mLat = coords[0];
-            mLng = coords[1];
-            if (info.altitude != null) {
-                mElevation = info.altitude;
-            }
+            var elevation = info.altitude;
+            if (elevation == null) { elevation = CityCatalog.nearestElevation(coords); }
+            place = [coords[0], coords[1], elevation, 0, System.getClockTime().timeZoneOffset];
+            Storage.setValue("place", place);
+            Storage.setValue("placeName", "GPS");
+            day = -1;
         }
         WatchUi.requestUpdate();
     }
 
-    private function checkAndVibrate(nowDecimal, prayers) as Void {
-        if (Attention has :vibrate) {
-            for (var i = 0; i < prayers.size(); i++) {
-                var pName = prayers[i]["name"];
-                var pVal = prayers[i]["val"];
-                
-                var diff = (nowDecimal - pVal);
-                if (diff >= 0 && diff < (1.0 / 60.0)) {
-                    if (!mLastVibratedPrayer.equals(pName)) {
-                        mLastVibratedPrayer = pName;
-                        var vibeData = [
-                            new Attention.VibeProfile(100, 400),
-                            new Attention.VibeProfile(0, 200),
-                            new Attention.VibeProfile(100, 400)
-                        ];
-                        Attention.vibrate(vibeData);
-                    }
-                    break;
-                }
+    private function checkAndVibrate(nowMinute) {
+        if (!(Attention has :vibrate)) { return; }
+        for (var i = 0; i < times.size(); i++) {
+            if (i == 1 || times[i] != nowMinute) { continue; }
+            var token = day * 10 + i;
+            if (Storage.getValue("lastVibration") != token) {
+                Storage.setValue("lastVibration", token);
+                Attention.vibrate([new Attention.VibeProfile(100, 400),
+                    new Attention.VibeProfile(0, 200), new Attention.VibeProfile(100, 400)]);
             }
         }
     }
 
     function onUpdate(dc as Dc) as Void {
-        // 1. Siapkan Kanvas Layar
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        
-        var width = dc.getWidth();
-        var height = dc.getHeight();
-        var centerX = width / 2;
-
-        // 2. Judul Aplikasi
-        dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(centerX, height * 0.08, Graphics.FONT_XTINY, "JADWAL SHOLAT", Graphics.TEXT_JUSTIFY_CENTER);
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-
-        // 3. Cek apakah GPS sudah dapat
-        if (mLat == null || mLng == null) {
-            // Coba ambil paksa dari cache terakhir
-            var positionInfo = Position.getInfo();
-            if (positionInfo != null && positionInfo.position != null) {
-                var coords = positionInfo.position.toDegrees();
-                mLat = coords[0];
-                mLng = coords[1];
-                if (positionInfo.altitude != null) {
-                    mElevation = positionInfo.altitude;
-                }
-            }
-        }
-        
-        if (mLat == null || mLng == null) {
-            dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(centerX, height * 0.45, Graphics.FONT_SMALL, "Mencari GPS...", Graphics.TEXT_JUSTIFY_CENTER);
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var small = Graphics.FONT_XTINY;
+        var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        if (place == null) {
+            dc.drawText(w / 2, h / 2, small, locating ? "Mencari GPS..." : "Menu: Kota / GPS", center);
             return;
         }
-        
-        // 4. Kalkulasi Sholat (Berdasarkan Lintang, Bujur, dan Elevasi)
-        var timeZoneOffset = System.getClockTime().timeZoneOffset / 3600.0;
-        
-        var jadwal = PrayerCalculator.calculate(mLat, mLng, mElevation, timeZoneOffset);
-        
-        // 5. Render Daftar Jadwal (Format Desimal -> Jam:Menit)
-        var prayers = PrayerCalculator.getPrayerList(jadwal);
-        
-        // Cek getar saat masuk waktu sholat
-        var clock = System.getClockTime();
-        var nowDecimal = clock.hour + (clock.min / 60.0);
-        checkAndVibrate(nowDecimal, prayers);
-        
-        // Atur tata letak vertikal mulai dari 20% tinggi layar (6 baris: Subuh, Syuruq, Dzuhur, Ashar, Maghrib, Isya)
-        var startY = height * 0.20;
-        var spacing = height * 0.11; 
-        
-        for (var i = 0; i < prayers.size(); i++) {
-            var pName = prayers[i]["name"];
-            var pVal = prayers[i]["val"];
-            
-            var timeStr = PrayerCalculator.formatTime(pVal);
-            
-            // Gambar nama sholat di rata kiri (Lebar 20%)
-            dc.drawText(width * 0.20, startY + (i * spacing), Graphics.FONT_SMALL, pName, Graphics.TEXT_JUSTIFY_LEFT);
-            // Gambar waktunya di rata kanan (Lebar 80%)
-            dc.drawText(width * 0.80, startY + (i * spacing), Graphics.FONT_SMALL, timeStr, Graphics.TEXT_JUSTIFY_RIGHT);
+        if (place[3] == 0 && place[4] != System.getClockTime().timeZoneOffset) {
+            place[4] = System.getClockTime().timeZoneOffset;
+            day = -1;
+        }
+        var seconds = Time.now().value() + place[4];
+        var minute = Schedule.minuteAt(seconds);
+        if (day != Schedule.dayAt(seconds)) {
+            day = Schedule.dayAt(seconds);
+            times = Schedule.times(place, day);
+        }
+        checkAndVibrate(minute);
+        var step = h / 8;
+        var font = dc.getFontHeight(Graphics.FONT_SMALL) > step ? small : Graphics.FONT_SMALL;
+        dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(w / 2, step, small, locating ? "Cari GPS" : "Jadwal", center);
+        var next = true;
+        for (var i = 0; i < times.size(); i++) {
+            var highlight = next && times[i] > minute;
+            if (highlight) { next = false; }
+            dc.setColor(highlight ? Graphics.COLOR_ORANGE : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            var y = (i + 2) * step;
+            dc.drawText(w / 5, y, font, PrayerCalculator.nameAt(i),
+                Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(w * 4 / 5, y, font, PrayerCalculator.formatTime(times[i]),
+                Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
         }
     }
 
     function onHide() as Void {
-        Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:onPosition));
+        refresh.stop();
+        if (locating) {
+            locating = false;
+            Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:onPosition));
+        }
     }
 }
