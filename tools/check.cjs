@@ -16,6 +16,7 @@ function translate(name) {
     const source = read('source/' + name + '.mc');
     const methods = [...source.matchAll(/static function (\w+)\(/g)].map(m => m[1]);
     let code = source.replace(/^import .*;|^\(:glance\)/gm, '').replace(/(\d)d\b/g, '$1')
+        .replace(/ as Toybox[.]Lang[.]Array[?]/g, '')
         .replace(/static function /g, 'static ');
     for (const fn of methods) {
         code = code.replace(new RegExp('(?<!static )(?<!\\.)\\b' + fn + '\\(', 'g'), name + '.' + fn + '(');

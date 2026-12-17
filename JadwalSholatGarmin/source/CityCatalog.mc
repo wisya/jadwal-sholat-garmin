@@ -61,7 +61,7 @@ class CityDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
-        var index = item.getId();
+        var index = item.getId() as Toybox.Lang.Number;
         if (data == null) {
             var records = WatchUi.loadResource(Provinces.resources()[index]);
             var menu = new WatchUi.Menu2({:title => "Kota / Kab."});

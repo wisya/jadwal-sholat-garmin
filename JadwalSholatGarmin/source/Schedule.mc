@@ -12,7 +12,7 @@ class Schedule {
     }
 
     static function location() {
-        var place = Storage.getValue("place");
+        var place = Storage.getValue("place") as Toybox.Lang.Array?;
         if (place != null && place[3] == 0) {
             place[4] = System.getClockTime().timeZoneOffset;
         }
@@ -31,7 +31,7 @@ class Schedule {
         var methodIdx = setting("calcMethod");
         var offset = setting("manualOffset");
         var key = day % 2 == 0 ? "evenDay" : "oddDay";
-        var cache = Storage.getValue(key);
+        var cache = Storage.getValue(key) as Toybox.Lang.Array?;
         if (cache != null && cache[0] == day && cache[1] == methodIdx && cache[2] == offset &&
             cache[3] == place[0] && cache[4] == place[1] && cache[5] == place[2] &&
             cache[6] == place[3] && cache[7] == place[4]) {
