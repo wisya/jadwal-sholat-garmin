@@ -1,27 +1,39 @@
 # Jadwal Sholat Garmin
 
-Aplikasi dan Widget (**Glance**) Jadwal Sholat untuk jam tangan pintar Garmin (Connect IQ / Monkey C) yang menghitung waktu sholat secara otomatis berdasarkan lokasi GPS menggunakan parameter **Kemenag RI**.
+Widget Connect IQ untuk Forerunner 55 dan 165. Perhitungan berlangsung di jam, tanpa jaringan atau ponsel. Menu mendukung Kemenag RI (bawaan), MWL, ISNA, Umm Al-Qura dan Egyptian, serta koreksi menit manual untuk semua waktu.
 
-## Fitur Utama
+## Lokasi dan jadwal
 
-- **Perhitungan Astronomi Offline**: Menghitung waktu Subuh, Dzuhur, Ashar, Maghrib, dan Isya langsung di jam tangan tanpa memerlukan koneksi internet atau HP.
-- **Standar Kemenag RI**: Menggunakan sudut Subuh 20° dan Isya 18° dengan pembulatan/penyesuaian standar Indonesia.
-- **Glance / Widget**: Menampilkan hitung mundur (*countdown*) menuju waktu sholat berikutnya beserta nama dan jam sholatnya langsung dari layar utama jam tangan.
-- **Dukungan Perangkat**:
-  - Garmin Forerunner 165 (`fr165`)
-  - Garmin Forerunner 55 (`fr55`)
+- Buka widget untuk memperoleh lokasi pertama. Pengambilan GPS satu kali dibatasi 45 detik. Bila gagal, pilih kota atau ulangi di luar ruangan.
+- Tekan Menu atau Select. Pilih **Pilih Kota**, lalu provinsi dan kabupaten/kota. Zona waktu, koordinat dan elevasi mengikuti data kota. **Perbarui GPS** meminta posisi baru saat kembali ke widget. Posisi lama tetap digunakan sampai posisi baru tersedia.
+- GPS menggunakan zona waktu jam. Perbarui GPS setelah bepergian. Label GPS* berarti ketinggian sensor tidak tersedia. Aplikasi memperkirakannya dari titik kota terdekat hingga sekitar 300 km, atau menggunakan 0 m bila tidak ada titik dalam jangkauan.
+- Widget dan Glance menggunakan lokasi tersimpan. Setelah Isya, Glance memakai Subuh tanggal berikutnya. Jadwal dihitung ulang ketika tanggal, zona, lokasi, metode atau koreksi berubah.
+- Getaran hanya diperiksa saat widget utama terbuka, sekali per waktu sholat wajib. Syuruq tidak memicu getaran. Glance diperbarui oleh sistem. Tidak ada jaminan alarm latar belakang.
 
-## Struktur Proyek
+Kemenag menggunakan algoritma bertingkat dari jadwal-sholat-api. Profil khusus hanya diterapkan saat memilih ID kota. GPS menghitung berdasarkan koordinat aktual. Empat metode internasional mempertahankan parameter sudut dan koreksi manual, dengan posisi matahari dihitung lagi pada perkiraan waktu setiap peristiwa. Kalender ini ditujukan untuk wilayah Indonesia.
 
-- `JadwalSholatGarmin/manifest.xml` — Konfigurasi aplikasi (`type="widget"`), izin `Positioning`, dan daftar perangkat target.
-- `JadwalSholatGarmin/source/JadwalSholatGarminApp.mc` — Entry point aplikasi dan registrasi `GlanceView`.
-- `JadwalSholatGarmin/source/JadwalSholatGarminView.mc` — Tampilan utama daftar waktu sholat harian.
-- `JadwalSholatGarmin/source/JadwalSholatGlanceView.mc` — Tampilan mini *Glance* (countdown & jadwal berikutnya).
-- `JadwalSholatGarmin/source/PrayerCalculator.mc` — Mesin perhitungan waktu sholat astronomis.
+## Build dan uji
 
-## Cara Build & Menjalankan
+Pasang Connect IQ SDK, profil fr55 dan fr165 melalui SDK Manager. Tambahkan direktori bin SDK ke PATH dan simpan developer key lokal di luar Git. Jalankan dari root repo.
 
-1. Pastikan **Garmin Connect IQ SDK** dan ekstensi **Monkey C** di VS Code sudah terpasang.
-2. Siapkan `developer_key` di folder root proyek (file ini diabaikan oleh `.gitignore` dan tidak ikut ter-commit).
-3. Jalankan **Monkey C: Build for Device** untuk menghasilkan file `.prg`, atau tekan **F5** untuk menjalankan di **Connect IQ Simulator**.
-   - *Tips Simulator*: Gunakan menu **Simulation > Activity Data > Simulate Data** (atau *Play Fit Data*) agar simulator mendapatkan sinyal GPS buatan.
+```sh
+export GARMIN_KEY="$HOME/garmin/developer_key"
+bash tools/build.sh
+# Setelah Connect IQ Simulator dijalankan
+bash tools/build.sh --test
+```
+
+Hasil ada di JadwalSholatGarmin/bin. Periksa kedua profil di simulator untuk ukuran memori Glance, keterbacaan layar bulat, menu kota, GPS gagal dan berhasil, pergantian hari dan getaran. Jangan commit private key.
+
+```sh
+# Regenerasi data dari checkout jadwal-sholat-api di direktori sejajar
+python3 tools/cities.py
+# Simulasi rumus di Node.js tanpa SDK
+node tools/check.cjs
+# CSV tiered Go dengan id,lokasi,tanggal,imsak,subuh,terbit,dhuha,dzuhur,ashar,maghrib,isya
+node tools/check.cjs ../lintas-tahun/jadwal.csv
+```
+
+Simulasi menerjemahkan bagian aritmetika Monkey C ke JavaScript dan menggunakan angka presisi ganda. Tes ini tidak menguji tipe data runtime Garmin, akses sensor, memori atau tampilan. Data kota berasal dari SIHAT Kemenag melalui jadwal-sholat-api, kode wilayah dari cahyadsn/wilayah (LICENSE-wilayah.txt) dan elevasi dari Copernicus DEM GLO-30.
+
+> Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
