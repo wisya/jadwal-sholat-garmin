@@ -1,0 +1,19 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><title>Jadwal Sholat Indonesia · Connect IQ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#132521;display:flex;gap:20px;font-family:Arial,sans-serif}
+article{position:relative;overflow:hidden;width:720px;flex:none;height:900px;text-align:center;background:radial-gradient(ellipse at 50% 70%,#156653,#073a31 55%,#032c26);color:#fff9e9}
+header{display:flex;align-items:center;justify-content:center;gap:12px;margin:52px 0 32px;font-size:23px;font-weight:bold}
+header img{width:54px;border-radius:15px}
+h1{font-size:53px;letter-spacing:-2px;margin:0 0 13px}
+p{font-size:24px;color:#bde8d6;margin:0}
+figure{margin:63px auto 0;padding:13px;width:446px;height:446px;border-radius:50%;background:linear-gradient(140deg,#a5baae,#152c27 33%,#071c18 60%,#617f76);border:1px solid #95ae99;box-shadow:0 25px 45px #001d19aa,0 0 0 30px #ffffff08,0 0 0 31px #84d9ab28,0 0 0 62px #ffffff05,0 0 0 63px #84d9ab18}
+figure img{width:100%;border:13px solid #081411;border-radius:50%}
+footer{position:absolute;bottom:48px;width:100%;color:#ffcc71;letter-spacing:4px;font-size:17px;font-weight:bold}
+</style>
+<body><script>
+for(const [id,title,detail] of [
+['jadwal','Jadwal sholat di jam','Cek enam waktu harian tanpa internet.'],
+['kota','Pilih kota atau GPS','Gunakan lokasi tersimpan saat bepergian.'],
+['koreksi','Sesuaikan waktunya','Majukan atau mundurkan jadwal hingga 5 menit.']
+])document.body.insertAdjacentHTML('beforeend', `<article id="${id}"><header><img src="icon.svg" alt="">Jadwal Sholat Indonesia</header><h1>${title}</h1><p>${detail}</p><figure><img src="../fr165/${id}.png" alt="${title}"></figure><footer>GARMIN · CONNECT IQ</footer></article>`)
+</script></body></html>

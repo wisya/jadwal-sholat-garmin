@@ -38,3 +38,9 @@ Build dan ekspor uji baru diverifikasi untuk fr55 dan fr165. Untuk profil tambah
 Perintah terakhir menggunakan Python 3.8+ untuk mengekspor hanya profil terpilih ke JadwalSholatIndonesia-subset.iq tanpa mengubah manifest. Tanpa GARMIN_DEVICES, build.sh menguji kompilasi fr55 dan fr165, sedangkan export.sh menargetkan semua profil manifest. Periksa daftar perangkat hasil ekspor. Uji layar monokrom Instinct dan Descent G1, ruang sensor atas, keterbacaan jam bulat MIP/AMOLED, tombol serta layar sentuh. Jangan cantumkan perangkat yang belum lolos uji di rilis publik.
 
 Periksa kecocokan daftar dengan manifest menggunakan `python3 tools/check_targets.py`. Tambahkan `--devices /path/to/ConnectIQ/Devices` untuk melihat profil terpasang dan yang masih kurang.
+
+## Materi visual
+
+Gunakan PNG asli di fr165 untuk kolom screenshot. Tiga kartu 720 × 900 di promo memakai tampilan simulator yang sama dan bingkai ilustratif. Gunakan untuk promosi jika formatnya diterima. Ikon toko tersedia dalam SVG dan PNG persegi 128, 256 dan 512 piksel. Ikon launcher dalam paket .iq tetap sama. Pilih ukuran sesuai formulir terbaru.
+
+Halaman privasi di repo jadwal-sholat-web bernama privacy-garmin.html. Periksa URL publik setelah deploy sebelum mengirim formulir.
