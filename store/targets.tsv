@@ -1,9 +1,15 @@
 id	api	model
+approachs7243mm	6.0	Approach® S72 43mm
+approachs7247mm	6.0	Approach® S72 47mm
 d2mach1	5.2	D2™ Mach 1
+d2mach2	6.0	D2™ Mach 2
+d2mach2pro	6.0	D2™ Mach 2 Pro
 descentg1	3.4	Descent™ G1 / G1 Solar
 descentmk2	3.4	Descent™ Mk2 / Mk2i
 descentmk2s	3.4	Descent™ Mk2 S
 enduro	3.4	Enduro™
+enduro3	6.0	Enduro™ 3
+enduro4	6.0	Enduro™ 4
 epix2	5.2	epix™ (Gen 2) / quatix® 7 Sapphire
 epix2pro42mm	5.2	epix™ Pro (Gen 2) 42mm
 epix2pro47mm	5.2	epix™ Pro (Gen 2) 47mm / quatix® 7 Pro
@@ -21,8 +27,23 @@ fenix7spro	5.2	fēnix® 7S Pro
 fenix7x	5.2	fēnix® 7X / tactix® 7 / quatix® 7X Solar / Enduro™ 2
 fenix7xpro	5.2	fēnix® 7X Pro
 fenix7xpronowifi	5.2	fēnix® 7X Pro - Solar Edition (no Wi-Fi)
+fenix843mm	6.0	fēnix® 8 43mm
+fenix847mm	6.0	fēnix® 8 47mm / 51mm / tactix® 8 47mm / 51mm / quatix® 8 47mm / 51mm
+fenix8pro47mm	6.0	fēnix® 8 Pro 47mm / 51mm / MicroLED / quatix® 8 Pro 47mm / 51mm
+fenix8solar47mm	6.0	fēnix® 8 Solar 47mm
+fenix8solar51mm	6.0	fēnix® 8 Solar 51mm / tactix® 8 Solar 51mm
+fenix943mm	6.0	fēnix® 9 43mm
+fenix947mm	6.0	fēnix® 9 47mm / 51mm
+fenix9pro43mm	6.0	fēnix® 9 Pro 43mm
+fenix9pro47mm	6.0	fēnix® 9 Pro 47mm
+fenix9pro51mm	6.0	fēnix® 9 Pro 51mm
+fenix9prosolar47mm	6.0	fēnix® 9 Pro Solar 47mm
+fenix9prosolar51mm	6.0	fēnix® 9 Pro Solar 51mm
+fenixe	6.0	fēnix® E
 fr165	5.2	Forerunner® 165
 fr165m	5.2	Forerunner® 165 Music
+fr170	6.0	Forerunner® 170
+fr170m	6.0	Forerunner® 170 Music
 fr255	5.2	Forerunner® 255
 fr255m	5.2	Forerunner® 255 Music
 fr255s	5.2	Forerunner® 255s
@@ -30,15 +51,26 @@ fr255sm	5.2	Forerunner® 255s Music
 fr265	5.2	Forerunner® 265
 fr265s	5.2	Forerunner® 265s
 fr55	3.4	Forerunner® 55
+fr57042mm	6.0	Forerunner® 570 42mm
+fr57047mm	6.0	Forerunner® 570 47mm
+fr70	6.0	Forerunner® 70
 fr945lte	3.4	Forerunner® 945 LTE
 fr955	5.2	Forerunner® 955 / Solar
 fr965	5.2	Forerunner® 965
+fr970	6.0	Forerunner® 970
 instinct2	3.4	Instinct® 2 / Solar / Dual Power / dēzl Edition
 instinct2s	3.4	Instinct® 2S / Solar / Dual Power
 instinct2x	3.4	Instinct® 2X Solar
+instinct3amoled45mm	6.0	Instinct® 3 AMOLED 45mm
+instinct3amoled50mm	6.0	Instinct® 3 AMOLED 50mm
+instinct3solar45mm	6.0	Instinct® 3 Solar 45mm / 50mm / Solar Tactical 45mm / 50mm
 instinctcrossover	3.4	Instinct® Crossover
+instinctcrossoveramoled	6.0	Instinct® Crossover AMOLED
+instincte40mm	6.0	Instinct® E 40mm
+instincte45mm	6.0	Instinct® E 45mm
 marq2	5.2	MARQ® (Gen 2) Athlete / Adventurer / Captain / Golfer / Carbon Edition / Commander - Carbon Edition
 marq2aviator	5.2	MARQ® (Gen 2) Aviator
+marq3	6.0	MARQ® (Gen 3) Athlete / Adventurer / Aviator / Commander / Golfer / Diver
 marqadventurer	3.4	MARQ® Adventurer
 marqathlete	3.4	MARQ® Athlete
 marqaviator	3.4	MARQ® Aviator
@@ -49,4 +81,8 @@ marqexpedition	3.4	MARQ® Expedition
 marqgolfer	3.4	MARQ® Golfer
 venu3	5.2	Venu® 3
 venu3s	5.2	Venu® 3S
+venu441mm	6.0	Venu® 4 41mm
+venu445mm	6.0	Venu® 4 45mm / D2™ Air X15
+venux1	6.0	Venu® X1
 vivoactive5	5.2	vívoactive® 5
+vivoactive6	6.0	vívoactive® 6

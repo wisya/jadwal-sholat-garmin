@@ -1,6 +1,6 @@
 # Jadwal Sholat Garmin
 
-Widget Connect IQ dengan 51 target jam keluarga API 3.4 dan 5.2. Build terverifikasi untuk Forerunner 55 dan 165. Perhitungan berlangsung di jam, tanpa jaringan atau ponsel. Jadwal dihitung secara lokal dengan parameter yang mengacu pada Kemenag RI dan dapat berbeda dari jadwal resmi.
+Widget Connect IQ dengan 87 target jam keluarga API 3.4, 5.2 dan 6.0. Build terverifikasi untuk Forerunner 55 dan 165. Perhitungan berlangsung di jam, tanpa jaringan atau ponsel. Jadwal dihitung secara lokal dengan parameter yang mengacu pada Kemenag RI dan dapat berbeda dari jadwal resmi.
 
 ## Lokasi dan jadwal
 
@@ -14,6 +14,8 @@ Widget Connect IQ dengan 51 target jam keluarga API 3.4 dan 5.2. Build terverifi
 Widget menggunakan algoritma bertingkat dari jadwal-sholat-api. Profil khusus hanya diterapkan saat memilih ID kota. GPS menghitung berdasarkan koordinat aktual. Kalender ini ditujukan untuk wilayah Indonesia.
 
 ## Build dan uji
+
+Petunjuk untuk 36 profil API 6.0 tersedia di [MULAI.md](MULAI.md#uji-khusus-api-60). Unduh profil melalui SDK Manager sebelum kompilasi.
 
 Pasang Connect IQ SDK, profil fr55 dan fr165 melalui SDK Manager. Tambahkan direktori bin SDK ke PATH dan simpan developer key lokal di luar Git. Jalankan dari root repo.
 

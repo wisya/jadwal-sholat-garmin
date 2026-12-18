@@ -4,7 +4,7 @@ Draf untuk pemilik. Belum diajukan. Nama pengembang iOnline Studio dan email sup
 
 ## Identitas dan ekspor lokal
 
-Widget 1.2, Connect IQ API 3.2.0+, 51 target (lihat targets.tsv), antarmuka Indonesia (ind), izin Positioning. Pertahankan ID 4411e96c-cd51-49a9-887b-72d126a34c48 untuk semua pembaruan.
+Widget 1.2, Connect IQ API 3.2.0+, 87 target (lihat targets.tsv), antarmuka Indonesia (ind), izin Positioning. Pertahankan ID 4411e96c-cd51-49a9-887b-72d126a34c48 untuk semua pembaruan.
 
 1. Pasang Garmin Connect IQ SDK Manager dan ekstensi Monkey C di VS Code. Unduh SDK (uji ekspor menggunakan 9.3.1) serta profil target dari targets.tsv. Buka subfolder JadwalSholatGarmin yang berisi monkey.jungle dan manifest.xml.
 2. Buka Command Palette, pilih **Monkey C: Generate a Developer Key** sekali saja. Simpan file DER permanen di luar folder proyek dan buat cadangan terenkripsi terpisah. Pastikan pengaturan Developer Key Path mengarah ke berkas ini. Jangan mengunggah kunci atau membagikannya. Gunakan kembali kunci yang sama untuk versi berikutnya.
@@ -26,7 +26,7 @@ Acuan tambahan berupa panduan SDK Publishing to the Connect IQ Store dan Garmin 
 
 ## Memilih perangkat
 
-Daftar targets.tsv mengikuti [Garmin Compatible Devices](https://developer.garmin.com/connect-iq/compatible-devices/) dan Device Reference SDK 9.3.1. Filter jam dengan Device Apps dan versi API mayor.minor yang sama dengan FR55 (3.4, 23 profil) atau FR165 (5.2, 28 profil). Beberapa nama dagang menggunakan satu ID. Angka tersebut merupakan versi API perangkat. Minimum aplikasi tetap 3.2.0.
+Daftar targets.tsv mengikuti [Garmin Compatible Devices](https://developer.garmin.com/connect-iq/compatible-devices/) dan Device Reference SDK 9.3.1. Filter jam dengan Device Apps dan dukungan Glance pada API 3.4 (23 profil), 5.2 (28 profil) dan 6.0 (36 profil). Beberapa nama dagang menggunakan satu ID. Angka tersebut merupakan versi API perangkat. Minimum aplikasi tetap 3.2.0.
 
 Build dan ekspor uji baru diverifikasi untuk fr55 dan fr165. Untuk profil tambahan, unduh lewat SDK Manager, gunakan variabel GARMIN_KEY yang sama dan jalankan dari akar repo dengan Bash.
 
@@ -35,7 +35,7 @@ Build dan ekspor uji baru diverifikasi untuk fr55 dan fr165. Untuk profil tambah
     GARMIN_DEVICES=all bash tools/build.sh
     GARMIN_DEVICES="fr55 fr165" bash tools/export.sh
 
-Perintah terakhir menggunakan Python 3.8+ untuk mengekspor hanya profil terpilih ke JadwalSholatIndonesia-subset.iq tanpa mengubah manifest. Tanpa GARMIN_DEVICES, build.sh menguji kompilasi fr55 dan fr165, sedangkan export.sh menargetkan semua profil manifest. Periksa daftar perangkat hasil ekspor. Uji layar monokrom Instinct dan Descent G1, ruang sensor atas, keterbacaan jam bulat MIP/AMOLED, tombol serta layar sentuh. Jangan cantumkan perangkat yang belum lolos uji di rilis publik.
+Perintah terakhir menggunakan Python 3.8+ untuk mengekspor hanya profil terpilih ke JadwalSholatIndonesia-subset.iq tanpa mengubah manifest. Tanpa GARMIN_DEVICES, build.sh menguji kompilasi fr55 dan fr165, sedangkan export.sh menargetkan semua profil manifest. Lihat panduan API 6.0 di MULAI.md. Periksa daftar perangkat hasil ekspor. Uji layar monokrom Instinct dan Descent G1, ruang sensor atas, keterbacaan jam bulat MIP/AMOLED, tombol serta layar sentuh. Jangan cantumkan perangkat yang belum lolos uji di rilis publik.
 
 Periksa kecocokan daftar dengan manifest menggunakan `python3 tools/check_targets.py`. Tambahkan `--devices /path/to/ConnectIQ/Devices` untuk melihat profil terpasang dan yang masih kurang.
 
